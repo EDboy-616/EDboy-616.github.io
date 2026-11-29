@@ -1,30 +1,44 @@
-# ED boy · 个人博客
+# 赵耀 · 判断凭证与项目说明
 
-基于上传的 `index.html` 整体替换的单页个人博客。页面标题为「ED boy · 个人博客」，包含首页、文章、项目、关于与联系等区块。
+单文件静态个人站，围绕“把判断转译成可复查、可交接的凭证”组织内容。页面包含首页、方法笔记、三个公开项目、两个私有本机项目、关于与联系区块。
 
-## 文件
+## 当前内容
 
-- `index.html`：完整单页博客，HTML、CSS、JavaScript、SVG、Canvas 与站点数据均内嵌，无构建步骤、无外部运行资源依赖。
-- `404.html`：与首页同设计语言的自定义错误页，保留 `noindex` 并提供返回首页链接，无外部依赖。
-- `favicon.ico`：仓库保留的默认站点图标；页面自身使用内嵌 data SVG favicon。
-- `发布博客.bat`、`在家第一次用-双击这个.bat`、`开工前先双击这个.bat`：保留的仓库辅助脚本。
+- **原创方法笔记**：以赵耀第一人称讨论判断凭证、证据链、反证与失效条件、取数口径与复核、本机优先的安全边界，以及 Agent 的读取、建议与执行边界。发布日期为 2026-11-29，不虚构交易记录、客户案例或业绩。
+- **3 个公开项目**：`finance-daily-v5`、`work-companion`、`EDboy-616.github.io`。项目卡链接直达具体仓库。
+- **2 个私有本机项目**：`localotp`、`tiny-ledger`。保留能力与工程边界展示，不提供公开仓库入口。
+- **归属边界**：只展示本人维护的项目；非原创的复制仓库不进入陈列。公开可读不等于逐行原创证明，公开仓库也不统一称为开源。
+
+## 文件结构
+
+- `index.html`：完整单文件站点，HTML、CSS、JavaScript、SVG、Canvas 与 `BLOG_DATA` 数据均内嵌，无构建步骤、无外部字体、CDN、外链图片或追踪脚本。
+- `404.html`：与首页同视觉的自定义错误页，保留 `noindex`，只提供返回首页入口。
+- `favicon.ico`：仓库保留的站点图标；页面自身使用内嵌 data SVG favicon。
+- `发布博客.bat`、`在家第一次用-双击这个.bat`、`开工前先双击这个.bat`：保留的仓库辅助脚本，本次内容改版未修改。
 
 ## 本地预览
 
-直接打开 `index.html` 即可预览。文章与项目列表由页面内嵌脚本渲染，需要浏览器启用 JavaScript。
+直接用浏览器打开 `index.html` 即可预览。文章与项目列表由页面内嵌 `BLOG_DATA` 渲染，需要浏览器启用 JavaScript。
 
-也可以在仓库根目录启动一个仅监听本机的静态服务器（需已安装 Python）：
+也可以在仓库根目录启动一个仅监听本机的静态服务器：
 
 ```powershell
-pwsh -NoProfile -Command "python -m http.server 8123 --bind 127.0.0.1"
+pwsh -NoProfile -Command "node -e ""const http=require('http'),fs=require('fs'),path=require('path');http.createServer((req,res)=>{let p=decodeURIComponent((req.url||'/').split('?')[0]);if(p==='/')p='/index.html';const f=path.join(process.cwd(),p);fs.readFile(f,(e,b)=>{if(e){res.writeHead(404,{'Content-Type':'text/html; charset=utf-8'});fs.readFile('404.html',(_,b)=>res.end(b));return}res.writeHead(200,{'Content-Type':path.extname(f)==='.html'?'text/html; charset=utf-8':'application/octet-stream'});res.end(b)})}).listen(8123,'127.0.0.1')"""
 ```
 
 然后访问 <http://127.0.0.1:8123/>。
 
-## GitHub Pages 部署
+## 修改内容
 
-仓库使用 GitHub Pages 的 legacy 发布方式：从 `master` 分支根目录发布，线上地址为：
+1. 编辑 `index.html` 中的 `window.BLOG_DATA`，维护 `articles` 与 `projects` 两个数组。
+2. 文章正文放在 `content` 字符串数组中；项目说明放在 `description`、`longDescription` 与 `highlights` 中。
+3. 公开项目必须填写具体仓库 URL；私有项目将 `url` 留空，页面会显示“私有仓库 · 暂无公开入口”。
+4. 方法笔记只写可支撑的事实、方法、反证与边界，不把工具输出当作事实本身，也不把项目能力延伸为业绩证明。
 
-https://edboy-616.github.io/
+## GitHub Pages 发布
 
-将包含本次替换的提交推送到 `master` 后，由 GitHub Pages 自动构建。当前工作分支为 `replace-with-uploaded-html`；发布时应确认推送的是当前工作分支的目标提交，而不是落后的本地 `master`。不要强制推送。
+1. 将 `index.html`、`404.html` 与所需站点图标提交到 `master`。
+2. 在 GitHub 仓库的 **Settings → Pages** 中，将发布来源设置为 `master` 分支根目录。
+3. 保存后等待 GitHub Pages 完成部署，线上地址为 <https://edboy-616.github.io/>。
+
+部署后检查首页文章与项目渲染、搜索与分类筛选、详情弹窗、移动端导航、回顶按钮，以及任意不存在路径是否显示 `404.html`。
