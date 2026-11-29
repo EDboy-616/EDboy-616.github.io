@@ -11,7 +11,7 @@
 
 ## 文件结构
 
-- `index.html`：完整单文件站点，HTML、CSS、JavaScript、SVG、Canvas 与 `BLOG_DATA` 数据均内嵌，无构建步骤、无外部字体、CDN、外链图片或追踪脚本。
+- `index.html`：完整单文件站点，HTML、CSS、JavaScript、SVG、Canvas 与 base64 编码的 `BLOG_DATA` 数据均内嵌，无构建步骤、无外部字体、CDN、外链图片或追踪脚本。
 - `404.html`：与首页同视觉的自定义错误页，保留 `noindex`，只提供返回首页入口。
 - `favicon.ico`：仓库保留的站点图标；页面自身使用内嵌 data SVG favicon。
 - `发布博客.bat`、`在家第一次用-双击这个.bat`、`开工前先双击这个.bat`：保留的仓库辅助脚本，本次内容改版未修改。
@@ -30,10 +30,24 @@ pwsh -NoProfile -Command "node -e ""const http=require('http'),fs=require('fs'),
 
 ## 修改内容
 
-1. 编辑 `index.html` 中的 `window.BLOG_DATA`，维护 `articles` 与 `projects` 两个数组。
-2. 文章正文放在 `content` 字符串数组中；项目说明放在 `description`、`longDescription` 与 `highlights` 中。
-3. 公开项目必须填写具体仓库 URL；私有项目将 `url` 留空，页面会显示“私有仓库 · 暂无公开入口”。
-4. 方法笔记只写可支撑的事实、方法、反证与边界，不把工具输出当作事实本身，也不把项目能力延伸为业绩证明。
+`index.html` 中的文章与项目数据以 base64 编码内嵌在两个 `data:text/javascript;base64,…` 脚本里（第 1 个是 `window.BLOG_DATA`，第 2 个是页面交互逻辑），不能直接搜索到可读 JSON。
+
+1. 在仓库根目录解码，生成 `blog-data.js` 与 `blog-app.js`：
+
+```bash
+node -e 'const fs=require("fs");const s=fs.readFileSync("index.html","utf8");const m=[...s.matchAll(/data:text\/javascript;base64,([A-Za-z0-9+/=]+)/g)];fs.writeFileSync("blog-data.js",Buffer.from(m[0][1],"base64"));fs.writeFileSync("blog-app.js",Buffer.from(m[1][1],"base64"))'
+```
+
+2. 编辑 `blog-data.js`：维护 `articles` 与 `projects` 两个数组；文章正文放在 `content` 字符串数组中，项目说明放在 `description`、`longDescription` 与 `highlights` 中。
+3. 把数据重新编码并写回第 1 个载荷：
+
+```bash
+node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");const b=fs.readFileSync("blog-data.js").toString("base64");fs.writeFileSync("index.html",src.replace(/(data:text\/javascript;base64,)[A-Za-z0-9+/=]+/,"$1"+b))'
+```
+
+4. 删除临时文件，在浏览器中确认文章与项目仍正常渲染。只改交互逻辑时，用同样的方式回写第 2 个载荷。
+5. 公开项目必须填写具体仓库 URL；私有项目将 `url` 留空，页面会显示“私有仓库 · 暂无公开入口”。
+6. 方法笔记只写可支撑的事实、方法、反证与边界，不把工具输出当作事实本身，也不把项目能力延伸为业绩证明。
 
 ## GitHub Pages 发布
 
