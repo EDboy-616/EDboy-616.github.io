@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目定位
 
-赵耀（EDboy-616）的单文件静态个人站：方法笔记＋项目陈列，主题是「把判断转译成可复查、可交接的凭证」。线上地址 <https://edboy-616.github.io/>，由 GitHub Pages 从 `master` 分支根目录直接发布；无构建、无依赖、无 CI。
+edboy（EDboy-616）的单文件静态个人站：方法笔记＋项目陈列，主题是「把判断转译成可复查、可交接的凭证」。线上地址 <https://edboy-616.github.io/>，由 GitHub Pages 从 `master` 分支根目录直接发布；无构建、无依赖、无 CI。
 
 ## 常用命令
 
@@ -56,7 +56,7 @@ projects: [{ id, name, title, category, kind, language, description,
              longDescription, tags[], url, updated, visual, highlights[] }]
 ```
 
-- `projects[].category` 对应筛选按钮的 `data-filter`：`finance` / `agent` / `local` / `site`；`all` 表示全部。新增分类需同时在 `.filter-tabs` 里加按钮。
+- `projects[].category` 对应筛选按钮的 `data-filter`：`finance` / `agent` / `site`；`all` 表示全部。`local` 分类暂未启用（对应图元仍保留在交互脚本中）；新增或恢复分类需同时在 `.filter-tabs` 里加按钮。
 - `projects[].visual` 选择卡片内的 SVG 线框：`finance` / `companion` / `localotp` / `ledger` / `site`，未知值回退到 `site`；新增 visual 需在交互脚本的 `diagrams` 中补图。
 - `url` 为空字符串时，卡片和详情显示「私有仓库 · 暂无公开入口」；公开项目必须填写真实仓库地址。
 - 文章搜索覆盖 `title/category/excerpt/tags`，不搜正文；项目搜索覆盖 `name/title/description/language/tags`，不搜 `longDescription/highlights`。
@@ -93,7 +93,7 @@ node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");c
 
 项目数量、日期和身份描述散落在多处，改数据后要一起改，否则页面自相矛盾：
 
-- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`FIVE MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「3 个公开项目 · 2 个私有项目」）。
+- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`THREE MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「3 个公开项目」）。
 - `about-facts` 的「内容状态 · 方法笔记 · 2026.11.29」，文章日期变了也要同步。
 - `README.md` 的「当前内容 / 文件结构」。
 - 页脚年份由脚本取当前年，无需手改。
@@ -101,9 +101,9 @@ node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");c
 ## 内容红线（来自 README 与页面自述）
 
 - 只写能支撑的事实、方法、反证与边界；不虚构交易记录、客户案例或业绩，不把方法文写成成功学。
-- 项目只陈列本人维护的项目，复制来的仓库不进入陈列；公开可读不等于逐行原创。
+- 项目只陈列本人创建并维护的公开项目，复制来的仓库（fork）不进入陈列；公开可读不等于逐行原创。
 - 工具输出是待复核材料，不是事实本身；项目能力不能延伸为业绩证明。
-- 私有项目 `url` 留空，不制造失效链接；公开项目必须能点进真实仓库。
+- 当前只陈列公开项目；如日后加入私有项目，`url` 留空，不制造失效链接。公开项目必须能点进真实仓库。
 - 安全表述要克制：本机优先不等于绝对安全，必须同时写备份、恢复、迁移与失败处理的边界。
 
 ## 工程约束
