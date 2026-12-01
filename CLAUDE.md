@@ -93,7 +93,7 @@ node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");c
 
 项目数量、日期和身份描述散落在多处，改数据后要一起改，否则页面自相矛盾：
 
-- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`THREE MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「3 个公开项目」）。
+- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「4 个公开项目」）。
 - `about-facts` 的「内容状态 · 方法笔记 · 2026.11.29」，文章日期变了也要同步。
 - `README.md` 的「当前内容 / 文件结构」。
 - 页脚年份由脚本取当前年，无需手改。
