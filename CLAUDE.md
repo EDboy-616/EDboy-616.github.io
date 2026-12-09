@@ -56,8 +56,8 @@ projects: [{ id, name, title, category, kind, language, description,
              longDescription, tags[], url, updated, visual, highlights[] }]
 ```
 
-- `projects[].category` 对应筛选按钮的 `data-filter`：`finance` / `agent` / `site`；`all` 表示全部。`local` 分类暂未启用（对应图元仍保留在交互脚本中）；新增或恢复分类需同时在 `.filter-tabs` 里加按钮。
-- `projects[].visual` 选择卡片内的 SVG 线框：`finance` / `companion` / `localotp` / `ledger` / `site`，未知值回退到 `site`；新增 visual 需在交互脚本的 `diagrams` 中补图。
+- `projects[].category` 对应筛选按钮的 `data-filter`：当前启用 `finance` / `agent` / `local`；`all` 表示全部。`site` 为保留分类，当前不展示站点自身；新增分类需同时在 `.filter-tabs` 里加按钮。
+- `projects[].visual` 选择卡片内的独立视觉场景：`finance` / `boliu` / `terminal` / `site`；未知值回退到 `site`。每个场景有各自的 HTML/CSS 构图与动效，不是共享线框模板；新增 visual 需在交互脚本的 `scenes` 中补场景，并同步样式与减少动态效果规则。
 - `url` 为空字符串时，卡片和详情显示「私有仓库 · 暂无公开入口」；公开项目必须填写真实仓库地址。
 - 文章搜索覆盖 `title/category/excerpt/tags`，不搜正文；项目搜索覆盖 `name/title/description/language/tags`，不搜 `longDescription/highlights`。
 - 文章详情弹窗底部那句「本文为未发布的方法笔记…」硬编码在交互脚本中，不随单篇文章变化。
@@ -93,7 +93,7 @@ node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");c
 
 项目数量、日期和身份描述散落在多处，改数据后要一起改，否则页面自相矛盾：
 
-- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「4 个公开项目」）。
+- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「3 个公开项目」）。
 - `about-facts` 的「内容状态 · 方法笔记 · 2026.11.29」，文章日期变了也要同步。
 - `README.md` 的「当前内容 / 文件结构」。
 - 页脚年份由脚本取当前年，无需手改。
