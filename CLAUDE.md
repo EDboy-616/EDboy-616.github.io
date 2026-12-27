@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 项目定位
 
-edboy（EDboy-616）的单文件静态个人站：方法笔记＋项目陈列，主题是「把判断转译成可复查、可交接的凭证」。线上地址 <https://edboy-616.github.io/>，由 GitHub Pages 从 `master` 分支根目录直接发布；无构建、无依赖、无 CI。
+edboy（EDboy-616）的单文件静态个人站：方法笔记＋项目陈列，主题是「把判断转译成可复查、可交接的凭证」。线上地址 <https://edboy-616.github.io/>，由 GitHub Pages 发布：`.github/workflows/deploy.yml` 在 push 到 `master` 时把仓库根目录原样部署（Actions 部署；legacy 分支构建队列已卡死弃用，不要切回）。站点本身无构建、无依赖。
 
 ## 常用命令
 
@@ -27,7 +27,7 @@ pwsh -NoProfile -Command "node -e ""const http=require('http'),fs=require('fs'),
 git add -A; git commit -m "更新内容"; git push origin master
 ```
 
-推送后约 1 分钟 GitHub Pages 自动更新。仓库里的 `发布博客.bat` 是同一套动作（`add -A` + 按日期提交 + `push origin master`）；`开工前先双击这个.bat` 执行 `git pull origin master`；`在家第一次用-双击这个.bat` 在新机器上克隆到 `%USERPROFILE%\blog`。
+推送后由 Actions 部署，通常 1–2 分钟生效；线上没更新时先看 `gh run list --workflow deploy.yml`。仓库里的 `发布博客.bat` 是同一套动作（`add -A` + 按日期提交 + `push origin master`）；`开工前先双击这个.bat` 执行 `git pull origin master`；`在家第一次用-双击这个.bat` 在新机器上克隆到 `%USERPROFILE%\blog`。
 
 ## 架构
 
@@ -39,8 +39,8 @@ git add -A; git commit -m "更新内容"; git push origin master
 2. **主样式**（`<style data-od-inline-asset="styles.css">`）：黑白灰编辑式视觉系统。`styles.css` 只是来源标记，仓库中并无独立 CSS 文件；改样式只能改这里。响应式断点为 1023px / 767px / 374px，并有 `prefers-reduced-motion` 与 `hover: none` 兜底。
 3. **两个 base64 data-URL 脚本**（`<script defer src="data:text/javascript;base64,…">`）：
    - 第 1 个：`window.BLOG_DATA`，全部文章与项目数据。
-   - 第 2 个：渲染与交互 IIFE——文章列表、项目卡片、搜索、分类筛选、原生 `<dialog>` 详情、Hero Canvas 线框动画、滚动显现、移动端导航、邮箱复制、回顶进度环、导航高亮。
-4. **静态 HTML**：header / hero / `#writing` / `#projects` / `#about` / footer / `<dialog>`。列表容器为 `#article-list`、`#project-grid`，由脚本填充。
+   - 第 2 个：渲染与交互 IIFE——文章列表、项目卡片、搜索、分类筛选、原生 `<dialog>` 详情、Hero Canvas 线框动画、滚动显现、移动端导航、邮箱复制、回顶进度环、导航高亮、LocalOTP 封面倒计时。
+4. **静态 HTML**：header / hero / signal-strip / `#projects` / `#writing` / `#about` / footer / `<dialog>`。项目区排在笔记区之前，与导航顺序一致。列表容器为 `#article-list`、`#project-grid`，由脚本填充。
 
 页面不加载任何外部字体、CDN、外链图片或追踪脚本（已在 `index.html` 中核实）；`<link>`/`<script>` 仅使用内联样式与 data URI。文中出现的 GitHub / mailto 链接是用户主动跳转，不属于加载资源。
 
@@ -57,7 +57,8 @@ projects: [{ id, name, title, category, kind, language, description,
 ```
 
 - `projects[].category` 对应筛选按钮的 `data-filter`：当前启用 `finance` / `agent` / `local`；`all` 表示全部。`site` 为保留分类，当前不展示站点自身；新增分类需同时在 `.filter-tabs` 里加按钮。
-- `projects[].visual` 选择卡片内的独立视觉场景：`terminal` / `boliu` / `otp` / `focus` / `finance` / `companion` / `condorder` / `site`；未知值回退到 `site`。每个场景有各自的 HTML/CSS 构图与动效，不是共享线框模板；新增 visual 需在交互脚本的 `scenes` 中补场景，并同步样式与减少动态效果规则。
+- `projects[].visual` 选择卡片内的独立视觉场景：`terminal` / `boliu` / `otp` / `focus` / `finance` / `companion` / `condorder` / `tradingorder` / `site`；未知值回退到 `site`。每个场景有各自的 HTML/CSS 构图与动效，不是共享线框模板；新增 visual 需在交互脚本的 `scenes` 中补场景、在 CSS 加 `data-visual` 令牌行，并同步样式与减少动态效果规则。
+- `companion` / `condorder` / `tradingorder` 是满铺面板，高度被视觉区锁死（桌面 220px、手机 200px，面板内容区分别约 193px / 173px）；增删面板内容必须保证不超高，否则底部会被 `overflow: hidden` 裁掉。
 - `url` 为空字符串时，卡片和详情显示「私有仓库 · 暂无公开入口」；公开项目必须填写真实仓库地址。
 - 文章搜索覆盖 `title/category/excerpt/tags`，不搜正文；项目搜索覆盖 `name/title/description/language/tags`，不搜 `longDescription/highlights`。
 - 文章详情弹窗底部那句「本文为未发布的方法笔记…」硬编码在交互脚本中，不随单篇文章变化。
@@ -93,7 +94,7 @@ node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");c
 
 项目数量、日期和身份描述散落在多处，改数据后要一起改，否则页面自相矛盾：
 
-- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「7 个公开项目」）。
+- `<meta name="description">`、hero 文案、项目区标题与 eyebrow（`MAINTAINED REPOSITORIES`）、`about` 区的正文与 `about-facts`（「8 个公开项目」）。
 - `about-facts` 的「内容状态 · 方法笔记 · 2026.11.29」，文章日期变了也要同步。
 - `README.md` 的「当前内容 / 文件结构」。
 - 页脚年份由脚本取当前年，无需手改。
@@ -112,8 +113,9 @@ node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");c
 - 可访问性已具备：skip link、ARIA、`aria-live` 列表、弹窗焦点归还、`prefers-reduced-motion`、44px 触控目标；改交互时保持这些行为。
 - `*.bat` 必须保持 GBK 编码 + CRLF；`.gitattributes` 用 `*.bat -text` 锁定，git 不会做任何转换。不要转码、改换行或重排这些脚本。
 - 不要提交 `.claude/`、`.mimosa/`、`.zcode/`（见 `.gitignore`）。
-- 默认分支 `master`，远程为 <https://github.com/EDboy-616/EDboy-616.github.io.git>；GitHub Pages 发布源是 `master` 根目录，`404.html` 也在根目录生效。
+- 默认分支 `master`，远程为 <https://github.com/EDboy-616/EDboy-616.github.io.git>；GitHub Pages 发布源是 GitHub Actions（`.github/workflows/deploy.yml`，部署 `master` 根目录），`404.html` 也在根目录生效。
+- 列表的滚动入场动画只在首次渲染播放；搜索/筛选的重渲染不带 `data-reveal`，否则每敲一个字整列都会重播淡入。
 
 ## 发布前手动验收
 
-首页文章与项目正常渲染；文章搜索、项目搜索、分类筛选可用；详情弹窗可开可关（Esc、遮罩、关闭按钮，关闭后焦点归还）；移动端导航开合正常；回顶按钮与进度环正常；任意不存在路径显示 `404.html`。
+首页文章与项目正常渲染；文章搜索、项目搜索、分类筛选可用（输入时列表不重播入场动画）；详情弹窗可开可关（Esc、遮罩、关闭按钮，关闭后焦点归还，打开/关闭时页面不横跳）；移动端导航开合正常，拉宽到桌面宽度不残留；回顶按钮与进度环正常；任意不存在路径显示 `404.html`。

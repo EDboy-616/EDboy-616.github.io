@@ -13,6 +13,7 @@
 - `index.html`：完整单文件站点，HTML、CSS、JavaScript、SVG、Canvas 与 base64 编码的 `BLOG_DATA` 数据均内嵌，无构建步骤、无外部字体、CDN、外链图片或追踪脚本。
 - `404.html`：与首页同视觉的自定义错误页，保留 `noindex`，只提供返回首页入口。
 - `favicon.ico`：仓库保留的站点图标；页面自身使用内嵌 data SVG favicon。
+- `.github/workflows/deploy.yml`：GitHub Pages 的 Actions 部署流程，push 到 `master` 时发布仓库根目录。
 - `发布博客.bat`、`在家第一次用-双击这个.bat`、`开工前先双击这个.bat`：保留的仓库辅助脚本，本次内容改版未修改。
 
 ## 本地预览
@@ -51,7 +52,7 @@ node -e 'const fs=require("fs");const src=fs.readFileSync("index.html","utf8");c
 ## GitHub Pages 发布
 
 1. 将 `index.html`、`404.html` 与所需站点图标提交到 `master`。
-2. 在 GitHub 仓库的 **Settings → Pages** 中，将发布来源设置为 `master` 分支根目录。
-3. 保存后等待 GitHub Pages 完成部署，线上地址为 <https://edboy-616.github.io/>。
+2. 发布来源为 **GitHub Actions**：`.github/workflows/deploy.yml` 在 push 到 `master` 时把仓库根目录原样部署（仓库 Settings → Pages 的 Source 应保持为 GitHub Actions）。
+3. 等待 Actions 部署完成，线上地址为 <https://edboy-616.github.io/>；若长时间未更新，先看 Actions 里 `Deploy static site to Pages` 的运行状态。
 
 部署后检查首页文章与项目渲染、搜索与分类筛选、详情弹窗、移动端导航、回顶按钮，以及任意不存在路径是否显示 `404.html`。
